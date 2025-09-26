@@ -1,0 +1,160 @@
+import javax.swing.*;
+import java.awt.*;
+
+/**
+ * Aplicación GUI de Lista de Tareas con Java Swing.
+ * Permite agregar, marcar como completadas y eliminar tareas.
+ * Autor: [Tu Nombre]
+ */
+public class ListaDeTareasApp extends 
+JFrame {
+
+    // Modelo de datos que guarda las tareas
+    private final DefaultListModel<String> modeloLista;
+    // Lista visual para mostrar las tareas
+    private final JList<String> listaTareas;
+    // Campo de texto para escribir nuevas tareas
+    private final JTextField campoTarea;
+    // Botones
+    private final JButton botonAgregar;
+    private final JButton botonCompletar;
+    private final JButton botonEliminar;
+
+    /**
+     * Constructor de la aplicación
+     */
+    public ListaDeTareasApp() {
+        // Configuración de la ventana
+        setTitle("Lista de Tareas - Java Swing");
+        setSize(500, 400);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null); // Centrar ventana
+        setLayout(new BorderLayout());
+
+        // Inicializar modelo y lista
+        modeloLista = new DefaultListModel<>();
+        listaTareas = new JList<>(modeloLista);
+
+        // Personalización para mostrar tareas completadas con estilo
+        listaTareas.setCellRenderer(new RenderizadorDeCeldas());
+
+        // Campo de entrada de tareas
+        campoTarea = new JTextField();
+        // Permitir agregar tarea con tecla ENTER
+        campoTarea.addActionListener(e -> agregarTarea());
+
+        // Inicializar botones
+        botonAgregar = new JButton("Añadir Tarea");
+        botonCompletar = new JButton("Marcar como Completada");
+        botonEliminar = new JButton("Eliminar Tarea");
+
+        // Asignar acciones a botones
+        botonAgregar.addActionListener(e -> agregarTarea());
+        botonCompletar.addActionListener(e -> completarTarea());
+        botonEliminar.addActionListener(e -> eliminarTarea());
+
+        // Panel superior con campo de texto y botón "Añadir"
+        JPanel panelSuperior = new JPanel(new BorderLayout());
+        panelSuperior.add(campoTarea, BorderLayout.CENTER);
+        panelSuperior.add(botonAgregar, BorderLayout.EAST);
+
+        // Panel inferior con botones de completar y eliminar
+        JPanel panelInferior = new JPanel();
+        panelInferior.add(botonCompletar);
+        panelInferior.add(botonEliminar);
+
+        // Scroll para la lista de tareas
+        JScrollPane scroll = new JScrollPane(listaTareas);
+
+        // Agregar todo a la ventana
+        add(panelSuperior, BorderLayout.NORTH);
+        add(scroll, BorderLayout.CENTER);
+        add(panelInferior, BorderLayout.SOUTH);
+    }
+
+    /**
+     * Método para agregar una nueva tarea
+     */
+    private void agregarTarea() {
+        String tarea = campoTarea.getText().trim();
+        if (!tarea.isEmpty()) {
+            modeloLista.addElement(tarea);
+            campoTarea.setText(""); // Limpiar campo
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Escribe una tarea antes de añadir.",
+                    "Aviso",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    /**
+     * Método para marcar una tarea como completada
+     */
+    private void completarTarea() {
+        int indice = listaTareas.getSelectedIndex();
+        if (indice != -1) {
+            String tarea = modeloLista.getElementAt(indice);
+
+            // Si no está completada, se le agrega el prefijo
+            if (!tarea.startsWith("[✔] ")) {
+                modeloLista.setElementAt("[✔] " + tarea, indice);
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "La tarea ya está completada.",
+                        "Aviso",
+                        JOptionPane.INFORMATION_MESSAGE);
+            }
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Selecciona una tarea primero.",
+                    "Error",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    /**
+     * Método para eliminar una tarea seleccionada
+     */
+    private void eliminarTarea() {
+        int indice = listaTareas.getSelectedIndex();
+        if (indice != -1) {
+            modeloLista.remove(indice);
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Selecciona una tarea primero.",
+                    "Error",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    /**
+     * Renderizador para cambiar el estilo visual de las tareas completadas
+     */
+    private static class RenderizadorDeCeldas extends DefaultListCellRenderer {
+        @Override
+        public Component getListCellRendererComponent(
+                JList<?> list, Object value, int index,
+                boolean isSelected, boolean cellHasFocus) {
+
+            Component comp = super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+
+            String texto = value.toString();
+            if (texto.startsWith("[✔] ")) {
+                comp.setFont(comp.getFont().deriveFont(Font.ITALIC)); // cursiva
+                comp.setForeground(Color.GRAY); // gris apagado
+            }
+
+            return comp;
+        }
+    }
+
+    /**
+     * Método principal para ejecutar la aplicación
+     */
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new ListaDeTareasApp().setVisible(true);
+        });
+    }
+}
